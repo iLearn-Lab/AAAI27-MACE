@@ -39,6 +39,14 @@ Predictions and posterior probabilities are written to `outputs/qwen_textvqa/pre
 
 ## Paper results
 
+| Backbone | TextVQA | DocVQA | POPE | MMMU | V* |
+|---|---:|---:|---:|---:|---:|
+| [Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) | 89.1 | 85.8 | 88.3 | 51.2 | 67.0 |
+| [LLaVA-1.5-7B](https://huggingface.co/llava-hf/llava-1.5-7b-hf) | 60.7 | 31.5 | 86.5 | 38.1 | 62.3 |
+
+<details>
+<summary>Full Table 1: baseline comparisons on five benchmarks (accuracy, %)</summary>
+
 **Table 1.** Comparison with representative test-time visual intervention methods on five benchmarks (accuracy, %).
 
 <table>
@@ -70,6 +78,8 @@ Predictions and posterior probabilities are written to `outputs/qwen_textvqa/pre
 </table>
 
 Δ is the percentage-point gain over the corresponding Base MLLM. Available V* baseline results are reproduced under the same evaluation settings.
+
+</details>
 
 ## Citation and acknowledgments
 
