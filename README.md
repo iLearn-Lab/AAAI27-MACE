@@ -39,8 +39,6 @@ The released script currently supports this model/dataset pair. It uses GPUs `0,
 bash scripts/run.sh --model qwen2.5-vl-7b --dataset textvqa
 ```
 
-Predictions and posterior probabilities are written to `outputs/qwen_textvqa/predictions.json`; accuracy is in `scores.json`. The archived run scored **89.06%** on 5,000 validation examples (**89.1%** in Table 1), counting a prediction as correct if it matches at least one normalized reference answer.
-
 ## Paper results
 
 | Backbone | TextVQA | DocVQA | POPE | MMMU | V* |
