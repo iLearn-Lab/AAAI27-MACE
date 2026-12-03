@@ -1,0 +1,6 @@
+accelerate==1.4.0
+numpy==1.26.4
+Pillow==11.3.0
+qwen-vl-utils==0.0.14
+tqdm>=4.66,<5
+transformers==4.57.6
