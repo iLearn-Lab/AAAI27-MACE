@@ -21,19 +21,23 @@ python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://downl
 python -m pip install -r requirements.txt
 ```
 
-Download [TextVQA 0.5.1](https://textvqa.org/dataset/). Put the validation images directly in `data/textvqa/images/` and prepare the annotations:
+**Datasets:** [TextVQA](https://textvqa.org/dataset/) · [DocVQA (Task 1)](https://rrc.cvc.uab.es/?ch=17&com=downloads) · [POPE](https://huggingface.co/datasets/lmms-lab/POPE) · [MMMU](https://mmmu-benchmark.github.io/) · [V*](https://huggingface.co/datasets/craigwu/vstar_bench)
+
+**Models:** [Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) · [LLaVA-1.5-7B](https://huggingface.co/llava-hf/llava-1.5-7b-hf) · [InstructBLIP-Vicuna-7B](https://huggingface.co/Salesforce/instructblip-vicuna-7b) · [InternVL3-8B](https://huggingface.co/OpenGVLab/InternVL3-8B)
+
+For the Qwen/TextVQA example, put the TextVQA 0.5.1 validation images directly in `data/textvqa/images/` and prepare the annotations:
 
 ```bash
 python prepare_textvqa.py /path/to/TextVQA_0.5.1_val.json
 ```
 
-## Run MACE on TextVQA
+### Example: Qwen2.5-VL-7B on TextVQA
+
+The released script currently supports this model/dataset pair. It uses GPUs `0,1` by default; set `CUDA_VISIBLE_DEVICES` to select another pair.
 
 ```bash
 bash scripts/run.sh --model qwen2.5-vl-7b --dataset textvqa
 ```
-
-Run `bash scripts/run.sh --list` to see supported model/dataset pairs (currently Qwen2.5-VL-7B/TextVQA only). For a 10-example check, use `bash scripts/run.sh --limit 10 --output outputs/smoke`. Set `CUDA_VISIBLE_DEVICES` to select two GPUs (default: `0,1`).
 
 Predictions and posterior probabilities are written to `outputs/qwen_textvqa/predictions.json`; accuracy is in `scores.json`. The archived run scored **89.06%** on 5,000 validation examples (**89.1%** in Table 1), counting a prediction as correct if it matches at least one normalized reference answer.
 
@@ -80,10 +84,6 @@ Predictions and posterior probabilities are written to `outputs/qwen_textvqa/pre
 Δ is the percentage-point gain over the corresponding Base MLLM. Available V* baseline results are reproduced under the same evaluation settings.
 
 </details>
-
-**Datasets:** [TextVQA](https://textvqa.org/dataset/) · [DocVQA (Task 1)](https://rrc.cvc.uab.es/?ch=17&com=downloads) · [POPE](https://huggingface.co/datasets/lmms-lab/POPE) · [MMMU](https://mmmu-benchmark.github.io/) · [V*](https://huggingface.co/datasets/craigwu/vstar_bench)
-
-**Models:** [Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) · [LLaVA-1.5-7B](https://huggingface.co/llava-hf/llava-1.5-7b-hf) · [InstructBLIP-Vicuna-7B](https://huggingface.co/Salesforce/instructblip-vicuna-7b) · [InternVL3-8B](https://huggingface.co/OpenGVLab/InternVL3-8B)
 
 ## Citation and acknowledgments
 
