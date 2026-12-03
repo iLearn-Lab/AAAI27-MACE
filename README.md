@@ -23,7 +23,7 @@ python -m pip install -r requirements.txt
 
 **Datasets:** [TextVQA](https://textvqa.org/dataset/) · [DocVQA (Task 1)](https://rrc.cvc.uab.es/?ch=17&com=downloads) · [POPE](https://huggingface.co/datasets/lmms-lab/POPE) · [MMMU](https://mmmu-benchmark.github.io/) · [V*](https://huggingface.co/datasets/craigwu/vstar_bench)
 
-**Models:** [Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) · [LLaVA-1.5-7B](https://huggingface.co/llava-hf/llava-1.5-7b-hf) · [InstructBLIP-Vicuna-7B](https://huggingface.co/Salesforce/instructblip-vicuna-7b) · [InternVL3-8B](https://huggingface.co/OpenGVLab/InternVL3-8B)
+**Models:** [Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) · [LLaVA-1.5-7B](https://huggingface.co/llava-hf/llava-1.5-7b-hf)
 
 For the Qwen/TextVQA example, put the TextVQA 0.5.1 validation images directly in `data/textvqa/images/` and prepare the annotations:
 
