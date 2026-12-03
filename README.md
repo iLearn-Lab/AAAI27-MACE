@@ -2,6 +2,8 @@
 
 **Multi-Perspective Answer-Candidate Evidence for Training-Free Fine-Grained Multimodal Question Answering**
 
+[Supplementary Material](docs/supplementary.pdf)
+
 Fumiao Wang, Haoyu Tang, Xuesong Liu, Han Jiang, and Qinghai Zheng
 
 ## Abstract
@@ -10,7 +12,7 @@ Multimodal large language models (MLLMs) often struggle with questions requiring
 
 ![MACE overview: global and guided views provide answer-candidate distributions that are weighted and combined into a final prediction.](assets/mace-overview.png)
 
-<!-- Add the public paper and supplementary-material links here once available. -->
+<!-- Add the public paper link here once available. -->
 
 ## Setup
 
