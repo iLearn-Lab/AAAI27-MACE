@@ -1,8 +1,7 @@
-"""TextVQA scoring protocol used in Table 1 (at least one normalized reference match)."""
-import argparse
-import json
+"""Scoring rules used for the main-table experiments."""
+
+import difflib
 import re
-from pathlib import Path
 
 
 contractions = {"aint": "ain't", "arent": "aren't", "cant": "can't", "couldve": "could've", "couldnt": "couldn't", \
@@ -77,6 +76,89 @@ def process_text(text):
     return text
 
 
+def str_simi(a, b):
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def match_mcq(ans, candidates):
+    simis = [str_simi(ans, c) for c in candidates]
+    return candidates[simis.index(max(simis))]
+
+
+def get_index(ans, candidates):
+    simis = [str_simi(ans, c) for c in candidates]
+    return simis.index(max(simis))
+
+
+def parse_vstar_options(question):
+    options = {}
+    for line in question.splitlines():
+        match = re.match(r"^\s*\(([A-Da-d])\)\s*(.*?)\s*$", line)
+        if match:
+            options[match.group(1).upper()] = match.group(2).strip()
+    return options
+
+
+def normalize_vstar_answer(text):
+    return re.sub(r"[^a-z0-9]+", " ", str(text).lower()).strip()
+
+
+def match_vstar_answer(pred, question):
+    pred = str(pred).strip()
+    letter_match = re.match(r"^\s*\(?([A-Da-d])\)?\s*(?:[\).:]|$)", pred)
+    if letter_match:
+        return letter_match.group(1).upper()
+
+    letter_match = re.search(
+        r"\boption\s*([A-Da-d])\b|\banswer\s*(?:is|:)\s*([A-Da-d])\b|\(([A-Da-d])\)",
+        pred,
+        re.IGNORECASE,
+    )
+    if letter_match:
+        return next(group for group in letter_match.groups() if group).upper()
+
+    options = parse_vstar_options(question)
+    if not options:
+        candidates = question.split("\n")[1:-1]
+        return "ABCD"[get_index(pred, candidates)]
+
+    pred_norm = normalize_vstar_answer(pred)
+    for letter, option in options.items():
+        if pred_norm == normalize_vstar_answer(option):
+            return letter
+    for letter, option in options.items():
+        option_norm = normalize_vstar_answer(option)
+        if option_norm and (option_norm in pred_norm or pred_norm in option_norm):
+            return letter
+
+    return max(
+        options,
+        key=lambda letter: str_simi(pred_norm, normalize_vstar_answer(options[letter])),
+    )
+
+
+def score_docvqa(data, pred):
+    def normalize_docvqa_text(text):
+        text = str(text).strip().lower()
+        text = re.sub(r"\s+", " ", text)
+        return text
+
+    pred_norm = normalize_docvqa_text(pred)
+    answers = [normalize_docvqa_text(answer) for answer in data["labels"]]
+    return 100 if sum([pred_norm in answer or answer in pred_norm for answer in answers]) > 0 else 0
+
+
+def score_pope(data, pred):
+    pred_answer = match_mcq(pred, ["yes", "no"])
+    return 100 if pred_answer == data["labels"] else 0
+
+
+def score_vstar(data, pred):
+    pred_answer = match_vstar_answer(pred, data["question"])
+    labels = [str(label).strip().upper() for label in data["labels"]]
+    return 100 if pred_answer in labels else 0
+
+
 def process_text_attwarp_style(text):
     text = str(text).lower()
     text = re.sub(r"no\s*\.\s*(\d+)", r"no \1", text)
@@ -93,21 +175,12 @@ def textvqa_threshold_score(record, pred, threshold):
     return 100.0 if same_num >= threshold else 0.0
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("predictions", type=Path)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--expected", type=int, required=True)
-    args = parser.parse_args()
-    records = json.loads(args.predictions.read_text(encoding="utf-8"))
-    if not records or len(records) != args.expected or len({r["id"] for r in records}) != len(records):
-        raise ValueError(f"Expected {args.expected} unique predictions; found {len(records)} rows")
-    scores = {name: sum(textvqa_threshold_score(r, r[key], 1) for r in records) / len(records)
-              for name, key in (("raw", "original_answer"), ("mace", "answer"))}
-    result = {"n": len(records), "threshold": 1, "scores": scores}
-    args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"TextVQA: {scores['mace']:.2f}% ({len(records)} examples)")
-
-
-if __name__ == "__main__":
-    main()
+def score_prediction(dataset, record, answer):
+    if dataset == 'textvqa':
+        return textvqa_threshold_score(record, answer, 1)
+    scorers = {
+        'docvqa': score_docvqa,
+        'pope': score_pope,
+        'vstar': score_vstar,
+    }
+    return scorers[dataset](record, answer)

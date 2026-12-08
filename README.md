@@ -16,7 +16,7 @@ Multimodal large language models (MLLMs) often struggle with questions requiring
 
 ## Setup
 
-Use Python 3.12 and a CUDA-enabled Linux environment. The Qwen example uses two GPUs for answer generation and attention/gradient extraction.
+Use Python 3.12 and a CUDA-enabled Linux environment. Qwen uses two GPUs for generation and attention/gradient extraction; LLaVA uses one.
 
 ```bash
 python -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
@@ -35,7 +35,7 @@ python prepare_textvqa.py /path/to/TextVQA_0.5.1_val.json
 
 ### Example: Qwen2.5-VL-7B on TextVQA
 
-The released script currently supports this model/dataset pair. It uses GPUs `0,1` by default; set `CUDA_VISIBLE_DEVICES` to select another pair.
+`scripts/run.sh` selects the experiment from `--model` and `--dataset`. See `bash scripts/run.sh --list` for current coverage and [data preparation](docs/data-setup.md) for the other benchmarks. Set `CUDA_VISIBLE_DEVICES` to select GPUs.
 
 ```bash
 bash scripts/run.sh --model qwen2.5-vl-7b --dataset textvqa
@@ -89,4 +89,4 @@ bash scripts/run.sh --model qwen2.5-vl-7b --dataset textvqa
 
 Please cite **MACE: Multi-Perspective Answer-Candidate Evidence for Training-Free Fine-Grained Multimodal Question Answering** (AAAI 2027).
 
-Image preprocessing and adaptive cropping utilities are adapted from [ViCrop](https://github.com/saccharomycetes/mllms_know). We use [Hugging Face Transformers](https://github.com/huggingface/transformers) for model inference.
+Image preprocessing, localization, and cropping utilities are adapted from [ViCrop](https://github.com/saccharomycetes/mllms_know). We use [Hugging Face Transformers](https://github.com/huggingface/transformers) for model inference.
